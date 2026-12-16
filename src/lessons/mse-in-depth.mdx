@@ -9,9 +9,9 @@ reference: "https://developer.mozilla.org/en-US/docs/Web/API/SourceBuffer"
 
 ## Beyond Append And Play
 
-[MSE Basics](#/mse-basics) covered the happy path: create a `MediaSource`, add a `SourceBuffer`, append an init segment and media segments. Real players use the rest of the surface area. Most of it exists to answer one question: where on the media timeline does this appended data land, and what happens to the old data?
+[MSE Basics](#/learn/mse-basics) covered the happy path: create a `MediaSource`, add a `SourceBuffer`, append an init segment and media segments. Real players use the rest of the surface area. Most of it exists to answer one question: where on the media timeline does this appended data land, and what happens to the old data?
 
-Two things are worth keeping in mind throughout. First, almost every mutating call (`timestampOffset`, `mode`, `appendWindowStart`, `changeType()`, `remove()`) throws `InvalidStateError` if `sourceBuffer.updating` is true, so a robust player serialises operations per `SourceBuffer`. Second, the `MediaSource` must be in the `open` state for most of them. [MSE Debugging](#/mse-debugging) shows how to inspect both.
+Two things are worth keeping in mind throughout. First, almost every mutating call (`timestampOffset`, `mode`, `appendWindowStart`, `changeType()`, `remove()`) throws `InvalidStateError` if `sourceBuffer.updating` is true, so a robust player serialises operations per `SourceBuffer`. Second, the `MediaSource` must be in the `open` state for most of them. [MSE Debugging](#/learn/mse-debugging) shows how to inspect both.
 
 ## Segments Mode And Sequence Mode
 
@@ -50,13 +50,13 @@ The caveats matter for frame-accurate splices. The W3C spec says a coded frame i
 
 `sourceBuffer.abort()` does two things. If an append is in progress it cancels it, firing `abort` then `updateend`. In every case it resets the segment parser to wait for a new media segment and unsets the pending timestamp state. It does not clear buffered data and does not require a new init segment according to the spec, although many players append the init again anyway so the parser state is unambiguous.
 
-Players call it when they cancel an in-flight request part-way through an append, which means seeking ([Buffer Management And Seeking](#/buffer-management)). It throws `InvalidStateError` unless the `MediaSource` is `open`. Calling `abort()` on an `ended` `MediaSource` is an error, so check `readyState` first.
+Players call it when they cancel an in-flight request part-way through an append, which means seeking ([Buffer Management And Seeking](#/learn/buffer-management)). It throws `InvalidStateError` unless the `MediaSource` is `open`. Calling `abort()` on an `ended` `MediaSource` is an error, so check `readyState` first.
 
 ## changeType()
 
 `sourceBuffer.changeType(mimeType)` reconfigures an existing `SourceBuffer` for a new MIME type and codec string. It exists so adaptive streaming can cross codec boundaries without destroying the buffer. It is supported in Chrome 70, Firefox 63 and Safari 12.1 or later.
 
-The BBB ladder in this course is the usual example. The three video Representations are all H.264 in MP4 but their codec strings differ: `avc1.640028` (High profile level 4.0, 1080p), `avc1.640020` (level 3.2, 720p) and `avc1.64001f` (level 3.1, 504p). Even if the browser would decode them all with one decoder, the `SourceBuffer` was created for a specific type, so switching safely means calling `changeType()` and then appending the new Representation's init segment. The [Adaptive Bitrate](#/adaptive-bitrate) lesson does exactly this.
+The BBB ladder in this course is the usual example. The three video Representations are all H.264 in MP4 but their codec strings differ: `avc1.640028` (High profile level 4.0, 1080p), `avc1.640020` (level 3.2, 720p) and `avc1.64001f` (level 3.1, 504p). Even if the browser would decode them all with one decoder, the `SourceBuffer` was created for a specific type, so switching safely means calling `changeType()` and then appending the new Representation's init segment. The [Adaptive Bitrate](#/learn/adaptive-bitrate) lesson does exactly this.
 
 - Call it while not `updating`; the next append must start with an init segment (and, for a new codec, a random access point).
 - The container can change too (for example `video/mp4` to `video/webm`) on browsers that support both.
@@ -66,7 +66,7 @@ The BBB ladder in this course is the usual example. The three video Representati
 
 `sourceBuffer.remove(start, end)` asynchronously deletes buffered coded frames in the range and fires `updatestart`, `update`, `updateend`. Frames that depend on removed frames are removed up to the next random access point, so what disappears can extend a little beyond your range.
 
-Memory is finite. The spec defines a "coded frame eviction algorithm": when you append and the buffer is full, the browser may remove frames it considers safe, which are typically data well behind the playhead. If it cannot free enough room, `appendBuffer()` throws `QuotaExceededError` synchronously and the "buffer full flag" is set. The spec's own advice is that the application should use `remove()` to free space and/or reduce the append size. The limits are implementation-defined and differ by browser, device and codec, so do not hard-code a size; budget by seconds and handle the error. A player therefore treats a quota error as normal, evicts and retries once. The in-app player, and the checkpoint in [Seeking And Eviction](#/seeking-and-eviction), do exactly that.
+Memory is finite. The spec defines a "coded frame eviction algorithm": when you append and the buffer is full, the browser may remove frames it considers safe, which are typically data well behind the playhead. If it cannot free enough room, `appendBuffer()` throws `QuotaExceededError` synchronously and the "buffer full flag" is set. The spec's own advice is that the application should use `remove()` to free space and/or reduce the append size. The limits are implementation-defined and differ by browser, device and codec, so do not hard-code a size; budget by seconds and handle the error. A player therefore treats a quota error as normal, evicts and retries once. The in-app player, and the checkpoint in [Seeking And Eviction](#/learn/seeking-and-eviction), do exactly that.
 
 ## Duration, Live Ranges And endOfStream
 

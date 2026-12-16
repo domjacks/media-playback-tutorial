@@ -9,7 +9,7 @@ reference: "https://www.w3.org/TR/media-source-2/"
 
 ## The Player Loop
 
-A DASH VOD player is a loop that runs for the life of the session. Each iteration looks at the playhead and the buffered ranges, decides whether more data is needed and which segment, fetches and appends it, and trims what is no longer useful. [Adaptive Bitrate](#/adaptive-bitrate) added the quality decision to this loop; this lesson is about the rest of it.
+A DASH VOD player is a loop that runs for the life of the session. Each iteration looks at the playhead and the buffered ranges, decides whether more data is needed and which segment, fetches and appends it, and trims what is no longer useful. [Adaptive Bitrate](#/learn/adaptive-bitrate) added the quality decision to this loop; this lesson is about the rest of it.
 
 - Where is the playhead (`video.currentTime`)?
 - How much contiguous media is buffered ahead of it?
@@ -17,7 +17,7 @@ A DASH VOD player is a loop that runs for the life of the session. Each iteratio
 - Is there anything behind the playhead that can be removed?
 - Has everything been fetched, so the stream can end?
 
-Because the browser owns decoding and rendering ([Players, Timelines And Buffers](#/players-timelines-buffers)), the loop works only from `currentTime`, `buffered`, `readyState` and events. Everything else is the player's own state.
+Because the browser owns decoding and rendering ([Players, Timelines And Buffers](#/learn/players-timelines-buffers)), the loop works only from `currentTime`, `buffered`, `readyState` and events. Everything else is the player's own state.
 
 <Diagram visual="buffer" />
 
@@ -84,7 +84,7 @@ Seeking after the end is legal. A seek on an `ended` `MediaSource` moves it back
 
 The Putting It All Together player in this tutorial (`src/components/PlayerShowcase.jsx`) follows the same shape, with one async loop per track. Each iteration it computes the end of buffered media at the playhead (`bufferedEndAt`, with a 0.1 s tolerance), derives the segment index as `floor((nextTime + 0.1) / segmentSeconds)`, and waits when the buffer ahead is at least the 30 s goal. Before every append it removes media older than `currentTime - 30` (`evictBehind`), and if the append throws `QuotaExceededError` it evicts down to 5 s behind and retries once. Because the index comes from the current playhead and buffered ranges each time, a seek mostly takes care of itself: the waiting loop wakes on `seeking` and `timeupdate`, recomputes, and fetches from the new position. It also respects `mediaSource.streaming` for `ManagedMediaSource` and calls `endOfStream()` when both tracks report done.
 
-What it leaves out is what the next lesson adds: aborting requests that are already in flight when the viewer seeks, calling `sourceBuffer.abort()`, and jumping small gaps. [Seeking And Eviction](#/seeking-and-eviction) builds those and a live readout so you can watch buffered ranges move.
+What it leaves out is what the next lesson adds: aborting requests that are already in flight when the viewer seeks, calling `sourceBuffer.abort()`, and jumping small gaps. [Seeking And Eviction](#/learn/seeking-and-eviction) builds those and a live readout so you can watch buffered ranges move.
 
 <Question prompt="Video is buffered to 40 s and audio to 25 s; the playhead is at 20 s and the network drops. When does playback stall, and why?">
 

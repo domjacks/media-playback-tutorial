@@ -130,7 +130,7 @@ At that point, inspect media structure. Use `ffprobe`, `mp4dump`, or browser Dev
 - Continuous video without matching audio can still stall.
 - A gap in `TimeRanges` is usually a timestamp or missing-segment problem.
 
-For the API surface behind these failures (`mode`, `timestampOffset`, append windows, `QuotaExceededError`), see [MSE In Depth](#/mse-in-depth).
+For the API surface behind these failures (`mode`, `timestampOffset`, append windows, `QuotaExceededError`), see [MSE In Depth](#/learn/mse-in-depth).
 
 <Question prompt="Every appendBuffer call completes with updateend, yet playback stalls at 12 s while buffered shows 0-12 s and 12.5-30 s. Which stage of the pipeline failed, and what would you inspect first?">
 

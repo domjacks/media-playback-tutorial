@@ -9,7 +9,7 @@ reference: "https://developer.mozilla.org/en-US/docs/Web/API/SourceBuffer/remove
 
 ## What Changes From Adaptive Bitrate
 
-The previous checkpoint capped playback at 36 segments (about 2.3 minutes) because it never removed anything and never reacted to the playhead moving. This one plays the full stream: 150 segments of 3.84 s, the last one short, for 572.52 s. To make that safe it adds the policy from [Buffer Management And Seeking](#/buffer-management) in code.
+The previous checkpoint capped playback at 36 segments (about 2.3 minutes) because it never removed anything and never reacted to the playhead moving. This one plays the full stream: 150 segments of 3.84 s, the last one short, for 572.52 s. To make that safe it adds the policy from [Buffer Management And Seeking](#/learn/buffer-management) in code.
 
 - The segment index is derived from `currentTime` and the buffered ranges on every iteration, not counted up from zero.
 - A forward goal of 30 s stops fetching; media more than 30 s behind the playhead is removed.
