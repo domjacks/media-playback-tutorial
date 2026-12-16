@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A sample live MPD for the DASH Manifest Viewer: a snapshot of a one-minute window.
+     The audio timeline has a deliberate two-second gap. The media it points at does not exist. -->
+<MPD xmlns="urn:mpeg:dash:schema:mpd:2011"
+     profiles="urn:mpeg:dash:profile:isoff-live:2011"
+     type="dynamic"
+     availabilityStartTime="2025-01-01T00:00:00Z"
+     publishTime="2025-03-01T12:00:00Z"
+     minimumUpdatePeriod="PT2S"
+     timeShiftBufferDepth="PT1M"
+     suggestedPresentationDelay="PT6S"
+     maxSegmentDuration="PT2S"
+     minBufferTime="PT2S">
+  <ServiceDescription id="0">
+    <Latency target="6000" min="4000" max="10000"/>
+    <PlaybackRate min="0.96" max="1.04"/>
+  </ServiceDescription>
+  <Location>https://live.example.com/channel1/manifest.mpd</Location>
+  <BaseURL>https://live.example.com/channel1/</BaseURL>
+  <Period id="p0" start="PT0S">
+    <EventStream schemeIdUri="urn:scte:scte35:2013:xml" timescale="90000">
+      <Event presentationTime="462668400000" duration="2700000" id="101"/>
+    </EventStream>
+    <AdaptationSet id="1" contentType="video" mimeType="video/mp4" segmentAlignment="true" startWithSAP="1" par="16:9">
+      <InbandEventStream schemeIdUri="urn:mpeg:dash:event:2012" value="1"/>
+      <SegmentTemplate timescale="90000" initialization="video/$RepresentationID$/init.mp4" media="video/$RepresentationID$/$Time$.m4s">
+        <SegmentTimeline>
+          <S t="462666600000" d="180000" r="29"/>
+        </SegmentTimeline>
+      </SegmentTemplate>
+      <Representation id="1080p" bandwidth="6000000" width="1920" height="1080" frameRate="50" sar="1:1" codecs="avc1.64002a"/>
+      <Representation id="720p" bandwidth="3000000" width="1280" height="720" frameRate="50" sar="1:1" codecs="avc1.640020"/>
+      <Representation id="540p" bandwidth="1500000" width="960" height="540" frameRate="25" sar="1:1" codecs="avc1.64001f"/>
+    </AdaptationSet>
+    <AdaptationSet id="2" contentType="audio" mimeType="audio/mp4" lang="en" segmentAlignment="true" startWithSAP="1">
+      <AudioChannelConfiguration schemeIdUri="urn:mpeg:mpegB:cicp:ChannelConfiguration" value="2"/>
+      <SegmentTemplate timescale="48000" initialization="audio/$RepresentationID$/init.mp4" media="audio/$RepresentationID$/$Time$.m4s">
+        <SegmentTimeline>
+          <S t="246755520000" d="96000" r="13"/>
+          <S t="246756960000" d="96000" r="14"/>
+        </SegmentTimeline>
+      </SegmentTemplate>
+      <Representation id="aac" bandwidth="96000" audioSamplingRate="48000" codecs="mp4a.40.2"/>
+    </AdaptationSet>
+  </Period>
+  <UTCTiming schemeIdUri="urn:mpeg:dash:utc:http-iso:2014" value="https://time.example.com/now"/>
+</MPD>

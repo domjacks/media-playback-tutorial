@@ -6,6 +6,7 @@
 // A box the decoders do not know returns no fields; the UI still shows its size and offset.
 
 import { AUDIO_ENTRIES, VISUAL_ENTRIES, ancestor, find, findPath, payloadReader, rootOf, walk } from "./parse.js";
+import { AAC_OBJECT_TYPES, OBJECT_TYPES, AVC_PROFILES, HEVC_PROFILES, MATRIX, PRIMARIES, SCHEMES, SYSTEM_IDS, TRANSFER } from "../shared/media-tables.js";
 
 // ---------------------------------------------------------------------------
 // Small formatting helpers
@@ -88,30 +89,7 @@ const BRANDS = {
   "qt  ": "QuickTime movie"
 };
 
-const SYSTEM_IDS = {
-  "edef8ba9-79d6-4ace-a3c8-27dcd51d21ed": "Widevine",
-  "9a04f079-9840-4286-ab92-e65be0885f95": "PlayReady",
-  "94ce86fb-07ff-4f43-adb8-93d2fa968ca2": "FairPlay",
-  "1077efec-c0b2-4d02-ace3-3c1e52e2fb4b": "W3C Common (ClearKey)",
-  "e2719d58-a985-b3c9-781a-b030af78d30e": "ClearKey (DASH-IF)"
-};
-
-const SCHEMES = {
-  cenc: "AES-CTR, full sample or subsample encryption",
-  cbcs: "AES-CBC with pattern encryption (used by HLS / FairPlay)",
-  cens: "AES-CTR with pattern encryption",
-  cbc1: "AES-CBC, full sample or subsample encryption"
-};
-
-const PRIMARIES = { 1: "BT.709", 4: "BT.470 M", 5: "BT.601 (625 line)", 6: "BT.601 (525 line)", 9: "BT.2020", 11: "DCI-P3", 12: "Display P3", 2: "unspecified" };
-const TRANSFER = { 1: "BT.709", 2: "unspecified", 6: "BT.601", 8: "linear", 13: "sRGB", 14: "BT.2020 (10-bit)", 15: "BT.2020 (12-bit)", 16: "PQ (SMPTE ST 2084, HDR10)", 18: "HLG (ARIB STD-B67)" };
-const MATRIX = { 0: "identity (RGB)", 1: "BT.709", 2: "unspecified", 5: "BT.601 (625 line)", 6: "BT.601 (525 line)", 9: "BT.2020 non-constant luminance", 10: "BT.2020 constant luminance" };
-
-const AVC_PROFILES = { 66: "Baseline", 77: "Main", 88: "Extended", 100: "High", 110: "High 10", 122: "High 4:2:2", 244: "High 4:4:4 Predictive" };
-const HEVC_PROFILES = { 1: "Main", 2: "Main 10", 3: "Main Still Picture", 4: "Range Extensions" };
-const AAC_OBJECT_TYPES = { 1: "AAC Main", 2: "AAC LC", 3: "AAC SSR", 4: "AAC LTP", 5: "SBR (HE-AAC)", 29: "PS (HE-AAC v2)", 42: "USAC (xHE-AAC)" };
 const AAC_RATES = [96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000, 7350];
-const OBJECT_TYPES = { 0x20: "MPEG-4 Visual", 0x40: "MPEG-4 Audio (AAC)", 0x66: "MPEG-2 AAC Main", 0x67: "MPEG-2 AAC LC", 0x69: "MPEG-2 Audio (MP3)", 0x6b: "MPEG-1 Audio (MP3)", 0xa5: "AC-3", 0xa6: "E-AC-3", 0xad: "Opus" };
 
 // ---------------------------------------------------------------------------
 // Track context: lets a box inside a track show ticks as seconds.

@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A sample protected on-demand MPD for the DASH Manifest Viewer. The key ID, PSSH boxes and
+     licence URL are made up for a test key; the media they point at does not exist. -->
+<MPD xmlns="urn:mpeg:dash:schema:mpd:2011"
+     xmlns:cenc="urn:mpeg:cenc:2013"
+     xmlns:mspr="urn:microsoft:playready"
+     profiles="urn:mpeg:dash:profile:isoff-on-demand:2011"
+     type="static"
+     mediaPresentationDuration="PT1M4S"
+     minBufferTime="PT2S">
+  <Period id="feature">
+    <AdaptationSet id="1" contentType="video" mimeType="video/mp4" codecs="hvc1.2.4.L153.B0" subsegmentAlignment="true" subsegmentStartsWithSAP="1">
+      <Label>HDR10</Label>
+      <SupplementalProperty schemeIdUri="urn:mpeg:mpegB:cicp:ColourPrimaries" value="9"/>
+      <SupplementalProperty schemeIdUri="urn:mpeg:mpegB:cicp:TransferCharacteristics" value="16"/>
+      <SupplementalProperty schemeIdUri="urn:mpeg:mpegB:cicp:MatrixCoefficients" value="9"/>
+      <ContentProtection schemeIdUri="urn:mpeg:dash:mp4protection:2011" value="cenc" cenc:default_KID="2a3b6c8f-4d1e-4c3a-9f7b-5e6d7c8b9a01"/>
+      <ContentProtection schemeIdUri="urn:uuid:edef8ba9-79d6-4ace-a3c8-27dcd51d21ed" value="Widevine">
+        <cenc:pssh>AAAATXBzc2gAAAAA7e+LqXnWSs6jyCfc1R0h7QAAAC0SECo7bI9NHkw6n3tebXyLmgEaB2V4YW1wbGUiCnNhbXBsZS1kcm1I49yVmwY=</cenc:pssh>
+      </ContentProtection>
+      <ContentProtection schemeIdUri="urn:uuid:9a04f079-9840-4286-ab92-e65be0885f95" value="MSPR 2.0">
+        <mspr:pro>MAIAAAEAAQAmAjwAVwBSAE0ASABFAEEARABFAFIAIAB4AG0AbABuAHMAPQAiAGgAdAB0AHAAOgAvAC8AcwBjAGgAZQBtAGEAcwAuAG0AaQBjAHIAbwBzAG8AZgB0AC4AYwBvAG0ALwBEAFIATQAvADIAMAAwADcALwAwADMALwBQAGwAYQB5AFIAZQBhAGQAeQBIAGUAYQBkAGUAcgAiACAAdgBlAHIAcwBpAG8AbgA9ACIANAAuADAALgAwAC4AMAAiAD4APABEAEEAVABBAD4APABQAFIATwBUAEUAQwBUAEkATgBGAE8APgA8AEsARQBZAEwARQBOAD4AMQA2ADwALwBLAEUAWQBMAEUATgA+ADwAQQBMAEcASQBEAD4AQQBFAFMAQwBUAFIAPAAvAEEATABHAEkARAA+ADwALwBQAFIATwBUAEUAQwBUAEkATgBGAE8APgA8AEsASQBEAD4AagAyAHcANwBLAGgANQBOAE8AawB5AGYAZQAxADUAdABmAEkAdQBhAEEAUQA9AD0APAAvAEsASQBEAD4APABMAEEAXwBVAFIATAA+AGgAdAB0AHAAcwA6AC8ALwBsAGkAYwBlAG4AYwBlAC4AZQB4AGEAbQBwAGwAZQAuAGMAbwBtAC8AcABsAGEAeQByAGUAYQBkAHkAPAAvAEwAQQBfAFUAUgBMAD4APAAvAEQAQQBUAEEAPgA8AC8AVwBSAE0ASABFAEEARABFAFIAPgA=</mspr:pro>
+      </ContentProtection>
+      <Representation id="hdr-2160" bandwidth="16000000" width="3840" height="2160" frameRate="24000/1001" sar="1:1">
+        <BaseURL>video/hdr-2160.mp4</BaseURL>
+        <SegmentBase indexRange="1203-1574" timescale="24000">
+          <Initialization range="0-1202"/>
+        </SegmentBase>
+      </Representation>
+      <Representation id="hdr-1080" bandwidth="6000000" width="1920" height="1080" frameRate="24000/1001" sar="1:1" codecs="hvc1.2.4.L123.B0">
+        <BaseURL>video/hdr-1080.mp4</BaseURL>
+        <SegmentBase indexRange="1187-1558" timescale="24000">
+          <Initialization range="0-1186"/>
+        </SegmentBase>
+      </Representation>
+    </AdaptationSet>
+    <AdaptationSet id="2" contentType="video" mimeType="video/mp4" subsegmentAlignment="true" subsegmentStartsWithSAP="1">
+      <Label>SDR</Label>
+      <ContentProtection schemeIdUri="urn:mpeg:dash:mp4protection:2011" value="cenc" cenc:default_KID="2a3b6c8f-4d1e-4c3a-9f7b-5e6d7c8b9a01"/>
+      <ContentProtection schemeIdUri="urn:uuid:edef8ba9-79d6-4ace-a3c8-27dcd51d21ed" value="Widevine">
+        <cenc:pssh>AAAATXBzc2gAAAAA7e+LqXnWSs6jyCfc1R0h7QAAAC0SECo7bI9NHkw6n3tebXyLmgEaB2V4YW1wbGUiCnNhbXBsZS1kcm1I49yVmwY=</cenc:pssh>
+      </ContentProtection>
+      <Representation id="sdr-1080" bandwidth="5000000" width="1920" height="1080" frameRate="24000/1001" sar="1:1" codecs="avc1.640028">
+        <BaseURL>video/sdr-1080.mp4</BaseURL>
+        <SegmentBase indexRange="1050-1421" timescale="24000">
+          <Initialization range="0-1049"/>
+        </SegmentBase>
+      </Representation>
+      <Representation id="sdr-720" bandwidth="2800000" width="1280" height="720" frameRate="24000/1001" sar="1:1" codecs="avc1.64001f">
+        <BaseURL>video/sdr-720.mp4</BaseURL>
+        <SegmentBase indexRange="1048-1419" timescale="24000">
+          <Initialization range="0-1047"/>
+        </SegmentBase>
+      </Representation>
+    </AdaptationSet>
+    <AdaptationSet id="3" contentType="audio" mimeType="audio/mp4" lang="en" codecs="mp4a.40.2" audioSamplingRate="48000" subsegmentAlignment="true">
+      <Role schemeIdUri="urn:mpeg:dash:role:2011" value="main"/>
+      <AudioChannelConfiguration schemeIdUri="urn:mpeg:dash:23003:3:audio_channel_configuration:2011" value="2"/>
+      <Representation id="audio-en" bandwidth="128000">
+        <BaseURL>audio/en.mp4</BaseURL>
+        <SegmentBase indexRange="842-1061" timescale="48000"><Initialization range="0-841"/></SegmentBase>
+      </Representation>
+    </AdaptationSet>
+    <AdaptationSet id="4" contentType="audio" mimeType="audio/mp4" lang="en" codecs="mp4a.40.2" audioSamplingRate="48000" subsegmentAlignment="true">
+      <Role schemeIdUri="urn:mpeg:dash:role:2011" value="alternate"/>
+      <Accessibility schemeIdUri="urn:tva:metadata:cs:AudioPurposeCS:2007" value="1"/>
+      <Label>English, audio description</Label>
+      <AudioChannelConfiguration schemeIdUri="urn:mpeg:dash:23003:3:audio_channel_configuration:2011" value="2"/>
+      <Representation id="audio-en-ad" bandwidth="128000">
+        <BaseURL>audio/en-ad.mp4</BaseURL>
+        <SegmentBase indexRange="842-1061" timescale="48000"><Initialization range="0-841"/></SegmentBase>
+      </Representation>
+    </AdaptationSet>
+    <AdaptationSet id="5" contentType="audio" mimeType="audio/mp4" lang="de" codecs="ec-3" audioSamplingRate="48000" subsegmentAlignment="true">
+      <Role schemeIdUri="urn:mpeg:dash:role:2011" value="dub"/>
+      <AudioChannelConfiguration schemeIdUri="tag:dolby.com,2014:dash:audio_channel_configuration:2011" value="F801"/>
+      <Representation id="audio-de-51" bandwidth="384000">
+        <BaseURL>audio/de-51.mp4</BaseURL>
+        <SegmentBase indexRange="901-1120" timescale="48000"><Initialization range="0-900"/></SegmentBase>
+      </Representation>
+    </AdaptationSet>
+    <AdaptationSet id="6" contentType="text" mimeType="text/vtt" lang="en">
+      <Role schemeIdUri="urn:mpeg:dash:role:2011" value="subtitle"/>
+      <Representation id="subtitles-en" bandwidth="1000">
+        <BaseURL>subtitles/en.vtt</BaseURL>
+      </Representation>
+    </AdaptationSet>
+    <AdaptationSet id="7" contentType="text" mimeType="text/vtt" lang="en">
+      <Role schemeIdUri="urn:mpeg:dash:role:2011" value="caption"/>
+      <Accessibility schemeIdUri="urn:tva:metadata:cs:AudioPurposeCS:2007" value="2"/>
+      <Representation id="captions-en" bandwidth="1000">
+        <BaseURL>subtitles/en-sdh.vtt</BaseURL>
+      </Representation>
+    </AdaptationSet>
+  </Period>
+</MPD>

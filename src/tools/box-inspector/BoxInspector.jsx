@@ -1,10 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronRight, Download, FolderOpen, LoaderCircle, TriangleAlert } from "lucide-react";
+import { Download, FolderOpen, LoaderCircle, TriangleAlert } from "lucide-react";
 import { find, parseFile, pathOf } from "./parse.js";
 import { decodeBox, summarise } from "./decode.js";
 import { describe } from "./descriptions.js";
-import { lessons } from "../../lessons/index.js";
-import { lessonHref } from "../../lib/router.js";
+import { EntryTable, LessonLink, Tree, revealPath, toggleIn } from "../shared/ToolParts.jsx";
 import progressiveUrl from "./samples/progressive.mp4?url";
 import fragmentedUrl from "./samples/fragmented.mp4?url";
 import encryptedUrl from "./samples/encrypted.mp4?url";
@@ -32,10 +31,6 @@ const samples = [
     about: "CENC-encrypted video with a pssh, an encv sample entry with sinf/tenc, and senc/saiz/saio in the fragment. Test key only."
   }
 ];
-
-const PAGE = 200;
-
-const lessonTitles = new Map(lessons.map((lesson) => [lesson.slug, lesson.title]));
 
 function bytes(n) {
   const exact = `${n.toLocaleString("en-US")} bytes`;
@@ -116,20 +111,11 @@ export function BoxInspector() {
 
   function select(node) {
     setSelected(node);
-    setExpanded((current) => {
-      const next = new Set(current);
-      for (const item of pathOf(node).slice(0, -1)) next.add(item);
-      return next;
-    });
+    setExpanded((current) => revealPath(current, pathOf(node)));
   }
 
   function toggle(node) {
-    setExpanded((current) => {
-      const next = new Set(current);
-      if (next.has(node)) next.delete(node);
-      else next.add(node);
-      return next;
-    });
+    setExpanded((current) => toggleIn(current, node));
   }
 
   const activeSample = source.kind === "sample" ? samples.find((sample) => sample.id === source.id) : null;
@@ -199,9 +185,16 @@ export function BoxInspector() {
       )}
       {state.status === "ready" && selected && (
         <div className="bi-panes">
-          <nav className="bi-tree" aria-label="Box tree">
-            <TreeNode node={state.root} selected={selected} expanded={expanded} onSelect={select} onToggle={toggle} />
-          </nav>
+          <Tree
+            root={state.root}
+            label="Box tree"
+            selected={selected}
+            expanded={expanded}
+            onSelect={select}
+            onToggle={toggle}
+            getKey={(node) => node.offset}
+            describe={treeRow}
+          />
           <section className="bi-detail" aria-live="polite">
             {selected.type === "file" ? (
               <FileDetail root={selected} onSelect={select} />
@@ -215,50 +208,13 @@ export function BoxInspector() {
   );
 }
 
-function TreeNode({ node, selected, expanded, onSelect, onToggle }) {
-  const hasChildren = Boolean(node.children?.length);
-  const open = expanded.has(node);
-  const isSelected = node === selected;
-  const rowRef = useRef(null);
-
-  useEffect(() => {
-    if (isSelected) rowRef.current?.scrollIntoView({ block: "nearest" });
-  }, [isSelected]);
-
-  const label = node.type === "file" ? node.name : node.type === "!err" ? "????" : node.type;
-
-  return (
-    <li className="bi-tree-item">
-      <div ref={rowRef} className={`bi-tree-row${isSelected ? " selected" : ""}${node.error ? " has-error" : ""}`}>
-        {hasChildren ? (
-          <button
-            type="button"
-            className="bi-tree-toggle"
-            aria-expanded={open}
-            aria-label={`${open ? "Collapse" : "Expand"} ${label}`}
-            onClick={() => onToggle(node)}
-          >
-            <ChevronRight size={14} />
-          </button>
-        ) : (
-          <span className="bi-tree-toggle" />
-        )}
-        <button type="button" className="bi-tree-select" aria-current={isSelected ? "true" : undefined} onClick={() => onSelect(node)}>
-          <code>{label}</code>
-          <span className="bi-tree-name">{node.type === "file" ? "" : nodeName(node)}</span>
-          {node.error && <TriangleAlert size={14} className="bi-tree-warn" aria-label="problem" />}
-          <span className="bi-tree-size">{node.size.toLocaleString("en-US")}</span>
-        </button>
-      </div>
-      {hasChildren && open && (
-        <ul>
-          {node.children.map((child) => (
-            <TreeNode key={child.offset} node={child} selected={selected} expanded={expanded} onSelect={onSelect} onToggle={onToggle} />
-          ))}
-        </ul>
-      )}
-    </li>
-  );
+function treeRow(node) {
+  return {
+    code: node.type === "file" ? node.name : node.type === "!err" ? "????" : node.type,
+    name: node.type === "file" ? "" : nodeName(node),
+    warn: Boolean(node.error),
+    aside: node.size.toLocaleString("en-US")
+  };
 }
 
 function Breadcrumb({ node, onSelect }) {
@@ -275,15 +231,6 @@ function Breadcrumb({ node, onSelect }) {
         </li>
       ))}
     </ol>
-  );
-}
-
-function LessonLink({ slug }) {
-  if (!slug || !lessonTitles.has(slug)) return null;
-  return (
-    <p className="bi-lesson">
-      Covered in <a href={lessonHref(slug)}>{lessonTitles.get(slug)}</a>
-    </p>
   );
 }
 
@@ -351,35 +298,6 @@ function BoxDetail({ node, onSelect }) {
       <ChildList node={node} onSelect={onSelect} />
       {decoded.table && <EntryTable table={decoded.table} />}
     </article>
-  );
-}
-
-function EntryTable({ table }) {
-  const [limit, setLimit] = useState(PAGE);
-  const { rows, error } = useMemo(() => table.rows(limit), [table, limit]);
-  if (!table.count) return <p className="bi-note">No entries.</p>;
-  return (
-    <div className="bi-entries">
-      <h3>Entries <span>{table.count.toLocaleString("en-US")}</span></h3>
-      <div className="bi-table-scroll">
-        <table>
-          <thead>
-            <tr>{table.columns.map((column) => <th key={column} scope="col">{column}</th>)}</tr>
-          </thead>
-          <tbody>
-            {rows.map((row, i) => (
-              <tr key={i}>{row.map((cell, j) => <td key={j}>{cell}</td>)}</tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {error && <p className="bi-status bi-error"><TriangleAlert size={18} /> {error}</p>}
-      {!error && rows.length < table.count && (
-        <button type="button" className="secondary" onClick={() => setLimit((n) => n + PAGE)}>
-          Show {Math.min(PAGE, table.count - rows.length).toLocaleString("en-US")} more of {(table.count - rows.length).toLocaleString("en-US")} remaining
-        </button>
-      )}
-    </div>
   );
 }
 

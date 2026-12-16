@@ -51,6 +51,7 @@ function App() {
       {route.page === "learn" && <Learn slug={route.slug} />}
       {route.page === "tools" && <ToolsIndex />}
       {route.page === "tool" && <ToolPage slug={route.slug} />}
+      <footer className="site-footer">Created by Dom Jackson</footer>
     </>
   );
 }

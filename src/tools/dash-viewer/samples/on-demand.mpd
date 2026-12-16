@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A sample on-demand MPD for the DASH Manifest Viewer. The media it points at does not exist. -->
+<MPD xmlns="urn:mpeg:dash:schema:mpd:2011"
+     profiles="urn:mpeg:dash:profile:isoff-live:2011"
+     type="static"
+     mediaPresentationDuration="PT10M34.56S"
+     minBufferTime="PT4S">
+  <ProgramInformation>
+    <Title>Sample on-demand ladder</Title>
+  </ProgramInformation>
+  <BaseURL>media/</BaseURL>
+  <Period id="main" start="PT0S">
+    <AdaptationSet id="1" contentType="video" mimeType="video/mp4" segmentAlignment="true" startWithSAP="1" maxWidth="1920" maxHeight="1080" maxFrameRate="25" par="16:9">
+      <Role schemeIdUri="urn:mpeg:dash:role:2011" value="main"/>
+      <SegmentTemplate timescale="12800" duration="49152" startNumber="1" initialization="$RepresentationID$/init.mp4" media="$RepresentationID$/$Number%05d$.m4s"/>
+      <Representation id="video-1080" bandwidth="4500000" width="1920" height="1080" frameRate="25" sar="1:1" codecs="avc1.640028"/>
+      <Representation id="video-720" bandwidth="2500000" width="1280" height="720" frameRate="25" sar="1:1" codecs="avc1.640020"/>
+      <Representation id="video-504" bandwidth="1300000" width="896" height="504" frameRate="25" sar="1:1" codecs="avc1.64001f"/>
+      <Representation id="video-360" bandwidth="700000" width="640" height="360" frameRate="25" sar="1:1" codecs="avc1.4d401e"/>
+      <Representation id="video-234" bandwidth="300000" width="416" height="234" frameRate="25" sar="1:1" codecs="avc1.42c015"/>
+    </AdaptationSet>
+    <AdaptationSet id="2" contentType="audio" mimeType="audio/mp4" lang="en" segmentAlignment="true" startWithSAP="1">
+      <Role schemeIdUri="urn:mpeg:dash:role:2011" value="main"/>
+      <AudioChannelConfiguration schemeIdUri="urn:mpeg:dash:23003:3:audio_channel_configuration:2011" value="2"/>
+      <SegmentTemplate timescale="48000" duration="184320" startNumber="1" initialization="$RepresentationID$/init.mp4" media="$RepresentationID$/$Number%05d$.m4s"/>
+      <Representation id="audio-128" bandwidth="128000" audioSamplingRate="48000" codecs="mp4a.40.2"/>
+      <Representation id="audio-48" bandwidth="48000" audioSamplingRate="48000" codecs="mp4a.40.5"/>
+    </AdaptationSet>
+    <AdaptationSet id="3" contentType="text" mimeType="application/mp4" codecs="stpp.ttml.im1t" lang="en" segmentAlignment="true">
+      <Role schemeIdUri="urn:mpeg:dash:role:2011" value="subtitle"/>
+      <SegmentTemplate timescale="1000" duration="3840" startNumber="1" initialization="$RepresentationID$/init.mp4" media="$RepresentationID$/$Number%05d$.m4s"/>
+      <Representation id="subtitles-en" bandwidth="2000"/>
+    </AdaptationSet>
+    <AdaptationSet id="4" contentType="image" mimeType="image/jpeg">
+      <SegmentTemplate timescale="1" duration="60" startNumber="1" media="thumbnails/$Number$.jpg"/>
+      <Representation id="thumbnails" bandwidth="12000" width="1600" height="900">
+        <EssentialProperty schemeIdUri="http://dashif.org/thumbnail_tile" value="5x5"/>
+      </Representation>
+    </AdaptationSet>
+  </Period>
+</MPD>
